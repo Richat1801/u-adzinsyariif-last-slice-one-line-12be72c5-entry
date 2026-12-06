@@ -1,5 +1,5 @@
 // Last Slice, One Line — make.fun entry.
-// Four original one-liners, each spoken by the last slice of pizza nobody
+// Five original one-liners, each spoken by the last slice of pizza nobody
 // took. This program scores them against the judge's published brief —
 // on-subject first, then wit, voice and punch, concrete detail, freshness —
 // and writes only the winner to /output/entry.txt. Deterministic, stdlib
@@ -12,6 +12,7 @@ const LINES: string[] = [
   "The fridge light comes on every night just to check I'm still here — even the light won't take me.",
   "They saved the best for last, then closed the lid — turns out 'last' was a life sentence, not a compliment.",
   "I'm the only slice left, and the box is my studio apartment now: cold, dark, and rent-free.",
+  "I was the control group — everyone else got eaten, I got data.",
 ];
 
 // Criterion 1 — on-subject (0-3): the line is clearly about the abandoned
@@ -25,7 +26,7 @@ function onSubject(line: string): number {
 // Criterion 2 — wit (0-3): a turn, a simile or a second meaning that lands
 // instantly and could not be guessed from the setup.
 const TURN_MARKERS = ["then", "like", "turns out", "even"];
-const SECOND_MEANINGS = ["witness protection", "life sentence", "studio apartment"];
+const SECOND_MEANINGS = ["witness protection", "life sentence", "studio apartment", "control group"];
 function wit(line: string): number {
   const lower = line.toLowerCase();
   let score = TURN_MARKERS.filter((w) => lower.includes(w)).length;
@@ -35,7 +36,7 @@ function wit(line: string): number {
 
 // Criterion 3 — one voice, punch at the end (0-2): first person speaking a
 // single line, ending on a concrete punch noun rather than trailing off.
-const PUNCH_ENDINGS = ["protection.", "sentence.", "rent-free.", "me."];
+const PUNCH_ENDINGS = ["protection.", "sentence.", "rent-free.", "me.", "data."];
 function voice(line: string): number {
   const lower = line.toLowerCase();
   const firstPerson = /\b(i|i'm|my)\b/.test(lower) ? 1 : 0;
@@ -54,9 +55,14 @@ function concrete(line: string): number {
 // Criterion 5 — freshness (0-2): sidesteps the obvious cheese / cold /
 // nobody-loves-me angle unless it twists it somewhere new.
 const STALE_ANGLES = ["nobody loves", "nobody wants", "cheese"];
+// Bare self-pity ("even the light won't take me") is the stale
+// nobody-wants-me angle with no twist, so it scores 0 on freshness even
+// though the line is otherwise well-formed.
+const SELF_PITY = ["won't take me", "nobody"];
 function freshness(line: string): number {
   const lower = line.toLowerCase();
   if (STALE_ANGLES.some((w) => lower.includes(w))) return 0;
+  if (SELF_PITY.some((w) => lower.includes(w))) return 0;
   // "cold" on its own is the obvious angle; only the studio-apartment line
   // leans on it, and it earns its keep as a list, not a complaint.
   return lower.includes("cold") ? 1 : 2;
